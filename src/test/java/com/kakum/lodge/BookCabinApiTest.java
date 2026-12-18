@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.kakum.lodge.dto.GuestBookingRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -260,6 +261,28 @@ class BookCabinApiTest {
         .andExpect(jsonPath("$.fields.guests").exists())
         .andExpect(jsonPath("$.fields.guestName").exists())
         .andExpect(jsonPath("$.fields.phone").exists());
+  }
+
+  @Test
+  void refusesAGuestNameThatIsTooLong() throws Exception {
+    String tooLong = "N".repeat(GuestBookingRequest.NAME_MAX_LENGTH + 1);
+    book(FREE_CABIN, KEY, BODY.replace("Nana Asante", tooLong))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.fields.guestName").exists());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"call me", "12345", "+233 27 700 1122 0000 99"})
+  void refusesAPhoneThatIsNotANumber(String phone) throws Exception {
+    book(FREE_CABIN, KEY, BODY.replace("0277001122", phone))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.fields.phone").exists());
+  }
+
+  @Test
+  void acceptsAnInternationalPhoneNumber() throws Exception {
+    book(FREE_CABIN, KEY, BODY.replace("0277001122", "+233 27 700 1122"))
+        .andExpect(status().isCreated());
   }
 
   @ParameterizedTest

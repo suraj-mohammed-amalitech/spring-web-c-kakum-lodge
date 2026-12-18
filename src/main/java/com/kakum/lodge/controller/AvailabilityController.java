@@ -25,7 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/availability")
 public class AvailabilityController {
 
-  private static final String ONE_GUEST = "1";
+  /** Without {@code guests}, every cabin is listed. A string, because annotation defaults are. */
+  private static final String DEFAULT_MIN_GUESTS = "1";
 
   private final AvailabilityService service;
 
@@ -49,6 +50,8 @@ public class AvailabilityController {
               schema = @Schema(implementation = ApiError.class)))
   @GetMapping
   public List<AvailableCabinResponse> search(
+      // Required in the contract, but optional to Spring: a missing date is then reported as a
+      // field-level 400 together with every other problem, rather than one at a time.
       @Parameter(required = true)
           @RequestParam(required = false)
           @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
@@ -60,7 +63,7 @@ public class AvailabilityController {
           @NotNull
           LocalDate checkOut,
       @Parameter(description = "Only cabins that sleep at least this many")
-          @RequestParam(defaultValue = ONE_GUEST)
+          @RequestParam(defaultValue = DEFAULT_MIN_GUESTS)
           @Min(1)
           int guests) {
     return service.search(checkIn, checkOut, guests);

@@ -780,6 +780,7 @@
           },
           "guestName" : {
             "type" : "string",
+            "maxLength" : 100,
             "minLength" : 1
           },
           "guests" : {
@@ -789,7 +790,8 @@
           },
           "phone" : {
             "type" : "string",
-            "minLength" : 1
+            "minLength" : 1,
+            "pattern" : "^\\+?[0-9 ]{7,20}$"
           }
         },
         "required" : [ "checkIn", "checkOut", "guestName", "guests", "phone" ]
