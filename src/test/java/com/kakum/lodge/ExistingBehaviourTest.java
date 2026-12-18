@@ -36,7 +36,8 @@ class ExistingBehaviourTest {
           .perform(
               post("/api/bookings").contentType(MediaType.APPLICATION_JSON).content(overlapping))
           .andExpect(status().isCreated())
-          .andExpect(jsonPath("$.length()").value(BOOKING_FIELDS));
+          .andExpect(jsonPath("$.length()").value(BOOKING_FIELDS))
+          .andExpect(jsonPath("$.price").doesNotExist());
     }
   }
 

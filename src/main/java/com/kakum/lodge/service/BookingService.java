@@ -12,17 +12,19 @@ import com.kakum.lodge.repository.CabinRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/** The front desk's bookings. Overlapping stays are allowed here, as the front desk relies on. */
+/** The front desk's bookings. Their behaviour is unchanged: overlaps are still allowed here. */
 @Service
 public class BookingService {
 
   private final BookingRepository bookings;
   private final CabinRepository cabins;
+  private final BookingLedger ledger;
 
   /** Creates the service. */
-  public BookingService(BookingRepository bookings, CabinRepository cabins) {
+  public BookingService(BookingRepository bookings, CabinRepository cabins, BookingLedger ledger) {
     this.bookings = bookings;
     this.cabins = cabins;
+    this.ledger = ledger;
   }
 
   /** Returns every booking. */
@@ -37,30 +39,33 @@ public class BookingService {
 
   /** Returns one booking, or throws {@link NotFoundException}. */
   public BookingResponse get(Long id) {
-    return BookingResponse.from(find(id));
+    return bookings
+        .findById(id)
+        .map(BookingResponse::from)
+        .orElseThrow(() -> NotFoundException.booking(id));
   }
 
   /** Makes a booking for the front desk. */
   public BookingResponse create(BookingRequest request) {
     checkRequest(request);
-    return BookingResponse.from(bookings.save(toBooking(null, request)));
+    return BookingResponse.from(ledger.add(toBooking(request)));
   }
 
   /** Changes a booking for the front desk. */
   public BookingResponse update(Long id, BookingRequest request) {
-    find(id);
-    checkRequest(request);
-    return BookingResponse.from(bookings.save(toBooking(id, request)));
+    return BookingResponse.from(ledger.update(id, current -> rebook(current, request)));
   }
 
   /** Cancels a booking for the front desk. */
   public void delete(Long id) {
-    find(id);
-    bookings.deleteById(id);
+    ledger.cancel(id);
   }
 
-  private Booking find(Long id) {
-    return bookings.findById(id).orElseThrow(() -> NotFoundException.booking(id));
+  private Booking rebook(Booking current, BookingRequest request) {
+    checkRequest(request);
+    Booking changed = toBooking(request);
+    // An agreed price covers one stay. If the stay moves, it no longer applies.
+    return changed.isForSameStayAs(current) ? changed.withPrice(current.price()) : changed;
   }
 
   private void checkRequest(BookingRequest request) {
@@ -72,11 +77,12 @@ public class BookingService {
     }
   }
 
-  private Booking toBooking(Long id, BookingRequest request) {
+  private Booking toBooking(BookingRequest request) {
     return new Booking(
-        id,
+        null,
         request.cabinId(),
         new Stay(request.checkIn(), request.checkOut()),
-        new Party(request.guests(), request.guestName(), request.phone()));
+        new Party(request.guests(), request.guestName(), request.phone()),
+        null);
   }
 }

@@ -1,6 +1,7 @@
 package com.kakum.lodge.repository;
 
 import com.kakum.lodge.model.Booking;
+import com.kakum.lodge.model.Stay;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,6 +13,9 @@ public interface BookingRepository {
 
   /** Returns the bookings of one cabin, ordered by id. */
   List<Booking> findByCabinId(Long cabinId);
+
+  /** Returns the bookings of one cabin that share at least one night with {@code stay}. */
+  List<Booking> findOverlapping(Long cabinId, Stay stay);
 
   /** Returns the booking with this id, if there is one. */
   Optional<Booking> findById(Long id);

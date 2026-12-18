@@ -16,4 +16,9 @@ public record Cabin(Long id, String name, int sleeps, BigDecimal nightlyRate) {
   public Cabin withId(Long newId) {
     return new Cabin(newId, name, sleeps, nightlyRate);
   }
+
+  /** Returns true if the cabin sleeps a party of this size. */
+  public boolean canSleep(int guests) {
+    return guests <= sleeps;
+  }
 }

@@ -34,7 +34,7 @@ public class CabinService {
     return CabinResponse.from(cabins.save(toCabin(null, request)));
   }
 
-  /** Changes a cabin. */
+  /** Changes a cabin. Prices already agreed for bookings do not change. */
   public CabinResponse update(Long id, CabinRequest request) {
     find(id);
     return CabinResponse.from(cabins.save(toCabin(id, request)));

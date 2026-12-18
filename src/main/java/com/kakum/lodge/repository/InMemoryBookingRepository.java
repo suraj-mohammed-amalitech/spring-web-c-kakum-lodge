@@ -22,12 +22,14 @@ public class InMemoryBookingRepository implements BookingRepository {
               null,
               2L,
               new Stay(LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 23)),
-              new Party(3, "Efua Sarpong", "0246677889")),
+              new Party(3, "Efua Sarpong", "0246677889"),
+              null),
           new Booking(
               null,
               1L,
               new Stay(LocalDate.of(2026, 12, 27), LocalDate.of(2026, 12, 29)),
-              new Party(2, "Kwame Owusu", "0201234567")));
+              new Party(2, "Kwame Owusu", "0201234567"),
+              null));
 
   private final Map<Long, Booking> store = new ConcurrentHashMap<>();
   private final AtomicLong sequence = new AtomicLong();
@@ -45,6 +47,13 @@ public class InMemoryBookingRepository implements BookingRepository {
   @Override
   public List<Booking> findByCabinId(Long cabinId) {
     return findAll().stream().filter(booking -> booking.cabinId().equals(cabinId)).toList();
+  }
+
+  @Override
+  public List<Booking> findOverlapping(Long cabinId, Stay stay) {
+    return findByCabinId(cabinId).stream()
+        .filter(booking -> booking.stay().overlaps(stay))
+        .toList();
   }
 
   @Override
