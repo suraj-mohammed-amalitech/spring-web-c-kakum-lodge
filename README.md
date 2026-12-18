@@ -1,15 +1,14 @@
 # Kakum Lodge: Cabins API
 
-Starter repository for the **Spring Web Fundamentals** applied lab. Read the lab
-brief alongside this repository; it explains the business, what you must deliver,
-and how your work is assessed.
+Kakum Lodge's cabins API, extended so guests can book a cabin safely over an unreliable
+connection. A retried request never makes a second booking, overlapping dates are refused
+with `409`, and every booking keeps its history.
 
 ## What this is
 
-The working, layered Spring Boot API (Spring Boot 4.1, JDK 21) that Kakum Lodge's front
-desk uses today to list cabins and manage bookings: controller, service and repository
+A layered Spring Boot API (Spring Boot 4.1, JDK 21): controller, service and repository
 layers, request and response DTOs with validation, and a global error handler. It stores
-data in memory.
+data in memory. The front desk's endpoints behave exactly as they did before the extension.
 
 ## Running it
 
@@ -17,7 +16,8 @@ Needs JDK 21 and Maven.
 
 ```bash
 mvn spring-boot:run      # starts the API on http://localhost:8080
-mvn test                 # runs the existing tests
+mvn verify               # runs all tests, then checks 100% coverage and formatting
+mvn spotless:apply       # formats the code to Google Java Style
 ```
 
 The API description is at `http://localhost:8080/swagger-ui.html`.
@@ -38,8 +38,28 @@ The API description is at `http://localhost:8080/swagger-ui.html`.
 | DELETE | `/api/bookings/{id}` | Cancel a booking |
 
 The front desk depends on these endpoints, and the existing tests describe how they
-behave today. Both must still hold when you are done.
+behave. They have not changed.
 
-## What to hand in
+## Added: book a cabin
 
-See the lab brief. You will talk through your work in a live review.
+| Method | Path | What it does |
+| --- | --- | --- |
+| POST | `/api/cabins/{cabinId}/bookings` | Book a cabin, safe to retry with the same `Idempotency-Key` |
+| GET | `/api/bookings/{id}/history` | Everything that happened to a booking, even after it is cancelled |
+| GET | `/api/availability?checkIn=&checkOut=&guests=` | Cabins free for those dates, with the price |
+
+Send this twice. The second answer is the same booking, marked `Idempotent-Replayed: true`:
+
+```bash
+curl -i -X POST http://localhost:8080/api/cabins/3/bookings \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: example-booking-attempt" \
+  -d '{"checkIn":"2027-01-08","checkOut":"2027-01-11","guests":2,"guestName":"Nana Asante","phone":"0277001122"}'
+```
+
+## Documents
+
+- [Design (DESIGN.md)](DESIGN.md): the URIs, verbs, status codes, and what happens when a request is sent twice
+- [Design rationale](docs/design-rationale.md): why it works this way, seasonal pricing, and the improvement
+- [Test note](docs/test-note.md): what is and is not covered
+- [OpenAPI spec](docs/openapi.json): checked against the running API by a test
