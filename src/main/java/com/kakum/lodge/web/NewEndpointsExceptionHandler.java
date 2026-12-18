@@ -1,5 +1,6 @@
 package com.kakum.lodge.web;
 
+import com.kakum.lodge.exception.BadRequestException;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -57,6 +58,6 @@ public class NewEndpointsExceptionHandler {
 
   private ResponseEntity<ApiError> wrongFormat(String field) {
     return errors.respond(
-        HttpStatus.BAD_REQUEST, ApiError.INVALID_REQUEST, Map.of(field, WRONG_FORMAT));
+        HttpStatus.BAD_REQUEST, BadRequestException.INVALID_REQUEST, Map.of(field, WRONG_FORMAT));
   }
 }

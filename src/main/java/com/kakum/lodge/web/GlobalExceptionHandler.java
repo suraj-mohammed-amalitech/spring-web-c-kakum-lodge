@@ -59,7 +59,7 @@ public class GlobalExceptionHandler {
     ex.getBindingResult()
         .getFieldErrors()
         .forEach(error -> fields.put(error.getField(), error.getDefaultMessage()));
-    return errors.respond(HttpStatus.BAD_REQUEST, ApiError.INVALID_REQUEST, fields);
+    return errors.respond(HttpStatus.BAD_REQUEST, BadRequestException.INVALID_REQUEST, fields);
   }
 
   /**
@@ -70,7 +70,7 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ApiError> invalidParameters(HandlerMethodValidationException ex) {
     Map<String, String> fields = new LinkedHashMap<>();
     ex.getParameterValidationResults().forEach(result -> fields.putAll(problemsIn(result)));
-    return errors.respond(HttpStatus.BAD_REQUEST, ApiError.INVALID_REQUEST, fields);
+    return errors.respond(HttpStatus.BAD_REQUEST, BadRequestException.INVALID_REQUEST, fields);
   }
 
   private Map<String, String> problemsIn(ParameterValidationResult result) {

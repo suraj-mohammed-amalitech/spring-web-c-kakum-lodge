@@ -8,7 +8,6 @@ import com.kakum.lodge.model.Price;
 import com.kakum.lodge.model.Stay;
 import com.kakum.lodge.pricing.PricingPolicy;
 import com.kakum.lodge.repository.CabinRepository;
-import com.kakum.lodge.web.ApiError;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -82,7 +81,7 @@ public class StayQuoter {
 
   private void throwIfAny(Map<String, String> problems) {
     if (!problems.isEmpty()) {
-      throw new BadRequestException(ApiError.INVALID_REQUEST, problems);
+      throw new BadRequestException(BadRequestException.INVALID_REQUEST, problems);
     }
   }
 }

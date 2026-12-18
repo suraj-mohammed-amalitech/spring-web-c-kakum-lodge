@@ -13,8 +13,4 @@ import java.util.Map;
  * @param fields each input at fault, with what is wrong with it; empty if no single input is
  */
 public record ApiError(
-    Instant timestamp, int status, String error, String message, Map<String, String> fields) {
-
-  /** The message used when {@code fields} lists the problems. */
-  public static final String INVALID_REQUEST = "Invalid request";
-}
+    Instant timestamp, int status, String error, String message, Map<String, String> fields) {}

@@ -5,6 +5,9 @@ import java.util.Map;
 /** The request is well formed but its values break a rule, such as check-out before check-in. */
 public class BadRequestException extends RuntimeException {
 
+  /** The message used when the fields at fault are listed one by one. */
+  public static final String INVALID_REQUEST = "Invalid request";
+
   private final transient Map<String, String> fields;
 
   /** Creates the exception for a problem with no single field to blame. */
