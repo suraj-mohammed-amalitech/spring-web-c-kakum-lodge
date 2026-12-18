@@ -1,5 +1,6 @@
 package com.kakum.lodge;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -51,6 +52,18 @@ class SeasonalPricingTest {
   }
 
   @Autowired private MockMvc mockMvc;
+
+  @Test
+  void searchQuotesEachNightAtItsSeasonsRate() throws Exception {
+    mockMvc
+        .perform(
+            get("/api/availability")
+                .param("checkIn", "2026-12-30")
+                .param("checkOut", "2027-01-02")
+                .param("guests", "6"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].price.total").value(SEASONAL_TOTAL));
+  }
 
   @Test
   void bookingChargesEachNightAtItsSeasonsRate() throws Exception {

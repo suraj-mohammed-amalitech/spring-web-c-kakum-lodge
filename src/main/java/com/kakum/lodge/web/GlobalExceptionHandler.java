@@ -56,8 +56,8 @@ public class GlobalExceptionHandler {
   }
 
   /**
-   * Raised instead of the one above when a header has constraints of its own: 400, naming each
-   * header and body field at fault.
+   * Raised instead of the one above when a header or query parameter has constraints of its own:
+   * 400, naming each header, parameter and body field at fault.
    */
   @ExceptionHandler(HandlerMethodValidationException.class)
   public ResponseEntity<ApiError> invalidParameters(HandlerMethodValidationException ex) {
@@ -72,13 +72,14 @@ public class GlobalExceptionHandler {
       body.getFieldErrors()
           .forEach(error -> problems.put(error.getField(), error.getDefaultMessage()));
     } else {
-      String name = headerNameOf(result.getMethodParameter());
+      String name = nameOf(result.getMethodParameter());
       result.getResolvableErrors().forEach(error -> problems.put(name, error.getDefaultMessage()));
     }
     return problems;
   }
 
-  private String headerNameOf(MethodParameter parameter) {
-    return parameter.getParameterAnnotation(RequestHeader.class).name();
+  private String nameOf(MethodParameter parameter) {
+    RequestHeader header = parameter.getParameterAnnotation(RequestHeader.class);
+    return header != null ? header.name() : parameter.getParameterName();
   }
 }

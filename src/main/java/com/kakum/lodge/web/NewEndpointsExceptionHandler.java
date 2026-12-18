@@ -1,5 +1,6 @@
 package com.kakum.lodge.web;
 
+import com.kakum.lodge.controller.AvailabilityController;
 import com.kakum.lodge.controller.BookingHistoryController;
 import com.kakum.lodge.controller.CabinBookingController;
 import java.util.Map;
@@ -19,7 +20,11 @@ import tools.jackson.core.JacksonException;
  * the new endpoints, leaving that as it was.
  */
 @RestControllerAdvice(
-    assignableTypes = {CabinBookingController.class, BookingHistoryController.class})
+    assignableTypes = {
+      CabinBookingController.class,
+      BookingHistoryController.class,
+      AvailabilityController.class
+    })
 public class NewEndpointsExceptionHandler {
 
   private static final String WRONG_FORMAT = "has the wrong format";

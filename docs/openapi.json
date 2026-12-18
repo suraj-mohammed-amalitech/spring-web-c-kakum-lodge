@@ -8,6 +8,67 @@
     "url" : "/"
   } ],
   "paths" : {
+    "/api/availability" : {
+      "get" : {
+        "description" : "Advisory: it does not hold a cabin. An empty list means nothing is free.",
+        "operationId" : "findAvailableCabins",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "checkIn",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "checkOut",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "description" : "Only cabins that sleep at least this many",
+          "in" : "query",
+          "name" : "guests",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AvailableCabinResponse"
+                  }
+                }
+              }
+            },
+            "description" : "The cabins free for every night"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Invalid input; `fields` names each problem"
+          }
+        },
+        "summary" : "Cabins free for a date range, with the price of the stay",
+        "tags" : [ "availability-controller" ]
+      }
+    },
     "/api/bookings" : {
       "get" : {
         "operationId" : "list_1",
@@ -565,6 +626,25 @@
           "timestamp" : {
             "type" : "string",
             "format" : "date-time"
+          }
+        }
+      },
+      "AvailableCabinResponse" : {
+        "type" : "object",
+        "properties" : {
+          "cabinId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "price" : {
+            "$ref" : "#/components/schemas/PriceResponse"
+          },
+          "sleeps" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

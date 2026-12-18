@@ -15,7 +15,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 
-/** Checks that a guest can ask for a stay and says what it costs. */
+/**
+ * Checks that a guest can ask for a stay and says what it costs. Booking and searching both use it,
+ * so they apply the same date rules and the same prices.
+ */
 @Service
 public class StayQuoter {
 
@@ -49,7 +52,21 @@ public class StayQuoter {
           "must be at most " + cabin.sleeps() + ", the number " + cabin.name() + " sleeps");
     }
     throwIfAny(problems);
-    return pricing.priceFor(cabin, requested.stay());
+    return priceFor(cabin, requested.stay());
+  }
+
+  /** Returns the price of a stay in a cabin already found. */
+  public Price priceFor(Cabin cabin, Stay stay) {
+    return pricing.priceFor(cabin, stay);
+  }
+
+  /**
+   * Checks that a guest may ask for these dates.
+   *
+   * @throws BadRequestException naming each date at fault
+   */
+  public void checkDates(Stay stay) {
+    throwIfAny(dateProblems(stay));
   }
 
   private Map<String, String> dateProblems(Stay stay) {
