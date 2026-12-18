@@ -159,6 +159,7 @@ class BookCabinApiTest {
     book(FREE_CABIN, KEY, BODY);
 
     expectBookingCount(SEEDED_BOOKINGS + 1);
+    mockMvc.perform(get("/api/bookings/3/history")).andExpect(jsonPath("$.length()").value(1));
   }
 
   @ParameterizedTest

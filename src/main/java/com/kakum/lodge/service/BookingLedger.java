@@ -56,7 +56,7 @@ public class BookingLedger {
   }
 
   /**
-   * Cancels a booking.
+   * Cancels a booking. Its history is kept.
    *
    * @throws NotFoundException if there is no booking with this id
    */

@@ -64,7 +64,7 @@ public class BookingService {
   private Booking rebook(Booking current, BookingRequest request) {
     checkRequest(request);
     Booking changed = toBooking(request);
-    // An agreed price covers one stay. If the stay moves, it no longer applies.
+    // An agreed price covers one stay. If the stay moves, it no longer applies; history keeps it.
     return changed.isForSameStayAs(current) ? changed.withPrice(current.price()) : changed;
   }
 

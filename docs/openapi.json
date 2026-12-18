@@ -204,6 +204,58 @@
         "tags" : [ "booking-controller" ]
       }
     },
+    "/api/bookings/{id}/history" : {
+      "get" : {
+        "description" : "Covers changes made through any endpoint, and still answers after the booking is cancelled. The price is left out where none was agreed, such as a booking made by the front desk.",
+        "operationId" : "getBookingHistory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/BookingEventResponse"
+                  }
+                }
+              }
+            },
+            "description" : "The booking's history"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "The id is not a number"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "No booking ever had this id"
+          }
+        },
+        "summary" : "Everything that happened to a booking, oldest first",
+        "tags" : [ "booking-history-controller" ]
+      }
+    },
     "/api/cabins" : {
       "get" : {
         "operationId" : "list",
@@ -513,6 +565,22 @@
           "timestamp" : {
             "type" : "string",
             "format" : "date-time"
+          }
+        }
+      },
+      "BookingEventResponse" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "booking" : {
+            "$ref" : "#/components/schemas/GuestBookingResponse"
+          },
+          "event" : {
+            "type" : "string",
+            "enum" : [ "CREATED", "CHANGED", "CANCELLED" ]
           }
         }
       },

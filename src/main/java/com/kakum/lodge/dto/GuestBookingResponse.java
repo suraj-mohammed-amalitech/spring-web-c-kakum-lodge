@@ -1,5 +1,6 @@
 package com.kakum.lodge.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.kakum.lodge.model.Booking;
 import java.time.LocalDate;
 
@@ -13,7 +14,8 @@ import java.time.LocalDate;
  * @param guests how many people stay
  * @param guestName the guest who made the booking
  * @param phone how to reach that guest
- * @param price the agreed price
+ * @param price the agreed price; left out where none was agreed, such as for a booking the front
+ *     desk made
  */
 public record GuestBookingResponse(
     Long id,
@@ -23,7 +25,7 @@ public record GuestBookingResponse(
     int guests,
     String guestName,
     String phone,
-    PriceResponse price) {
+    @JsonInclude(JsonInclude.Include.NON_NULL) PriceResponse price) {
 
   /** Returns the response for a booking. */
   public static GuestBookingResponse from(Booking booking) {
@@ -35,6 +37,6 @@ public record GuestBookingResponse(
         booking.party().guests(),
         booking.party().guestName(),
         booking.party().phone(),
-        PriceResponse.from(booking.price()));
+        booking.price() == null ? null : PriceResponse.from(booking.price()));
   }
 }

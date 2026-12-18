@@ -5,7 +5,10 @@ import com.kakum.lodge.model.Stay;
 import java.util.List;
 import java.util.Optional;
 
-/** Stores the bookings. */
+/**
+ * Stores the bookings. Every save and delete is also recorded in the booking history, so no code
+ * path can change or remove a booking without leaving a trace.
+ */
 public interface BookingRepository {
 
   /** Returns every booking, ordered by id. */

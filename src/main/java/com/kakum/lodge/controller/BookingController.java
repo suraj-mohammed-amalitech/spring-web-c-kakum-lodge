@@ -102,7 +102,7 @@ public class BookingController {
     return service.update(id, request);
   }
 
-  /** Cancels a booking. */
+  /** Cancels a booking. Its history is kept. */
   @ApiResponse(responseCode = "204", description = "Cancelled")
   @ApiResponse(
       responseCode = "404",

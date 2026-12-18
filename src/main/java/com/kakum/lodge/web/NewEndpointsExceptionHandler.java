@@ -1,5 +1,6 @@
 package com.kakum.lodge.web;
 
+import com.kakum.lodge.controller.BookingHistoryController;
 import com.kakum.lodge.controller.CabinBookingController;
 import java.util.Map;
 import java.util.Objects;
@@ -17,7 +18,8 @@ import tools.jackson.core.JacksonException;
  * The front desk's endpoints answer these with Spring's default error body, so this applies only to
  * the new endpoints, leaving that as it was.
  */
-@RestControllerAdvice(assignableTypes = CabinBookingController.class)
+@RestControllerAdvice(
+    assignableTypes = {CabinBookingController.class, BookingHistoryController.class})
 public class NewEndpointsExceptionHandler {
 
   private static final String WRONG_FORMAT = "has the wrong format";
