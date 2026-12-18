@@ -52,8 +52,7 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
-            <!-- Google Java Style, checked on every "mvn verify". Fix with "mvn spotless:apply".
-                 The two original test files are left exactly as they were handed over. -->
+            <!-- Google Java Style, checked on every "mvn verify". Fix with "mvn spotless:apply". -->
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
                 <artifactId>spotless-maven-plugin</artifactId>
@@ -65,10 +64,6 @@
                             <include>src/main/java/**/*.java</include>
                             <include>src/test/java/**/*.java</include>
                         </includes>
-                        <excludes>
-                            <exclude>src/test/java/com/kakum/lodge/BookingApiTest.java</exclude>
-                            <exclude>src/test/java/com/kakum/lodge/CabinApiTest.java</exclude>
-                        </excludes>
                         <googleJavaFormat>
                             <reflowLongStrings>true</reflowLongStrings>
                         </googleJavaFormat>
@@ -137,4 +132,22 @@
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <!-- "mvn test -Pupdate-openapi" rewrites docs/openapi.json from the running API.
+             A normal build only compares the two (OpenApiSpecTest) and never writes the file. -->
+        <profile>
+            <id>update-openapi</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <test>OpenApiSpecWriter</test>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
