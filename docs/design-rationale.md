@@ -66,6 +66,7 @@ holds the response it would have had the first time, plus `Idempotent-Replayed: 
 | Service | `GuestBookingService` | Retry safety: the key check and the decision to replay |
 | Service | `BookingLedger` | Conflict detection: the free-nights check and every booking write, under one lock |
 | Service | `StayQuoter` | Date rules and pricing, shared by booking and search |
+| Web | `GlobalExceptionHandler`, `NewEndpointsExceptionHandler`, `ErrorResponses` | Exceptions to status codes and one error shape; every refusal is logged |
 | Repository | `BookingRepository`, `IdempotencyRepository`, `BookingHistoryRepository`, `CabinRepository` | Interfaces, each with an in-memory implementation |
 
 Services depend on the repository interfaces, not on the in-memory classes. Moving to a database means new
@@ -120,8 +121,27 @@ differences:
 Alongside it, every create, change and cancellation is appended to a history that has no update or delete
 operation. `GET /api/bookings/{id}/history` answers even after a cancellation.
 
-The repository writes the history, not its callers, so the front desk's endpoints are covered
-and a future endpoint cannot forget. The history does not say *who* made a change, because the API has no logins.
+`BookingLedger` writes the history. It is the only class that writes bookings, so the front desk's endpoints
+are covered and a future endpoint cannot forget. The repositories only store; the guarantee lives in the service
+layer with the lock. The two bookings the lodge already had are recorded as created when the ledger starts.
+The history does not say *who* made a change, because the API has no logins.
+
+History is indexed by booking id, so reading one booking's history does not scan the others. Nothing is pruned:
+it lasts as long as the application runs, like the bookings themselves. With a database it would be an append-only
+table, kept for as long as a stay can still be disputed; that period is the business's decision.
+
+## Errors and logging
+
+- **One error shape, one place.** Both handlers build responses through `ErrorResponses`, which stamps them with the
+  injected `Clock` (so tests can pin the time) and logs each refusal at `WARN`: the status, the message and the
+  *names* of the fields at fault. The values a guest sent are never logged.
+- **Refused bookings are logged** at `INFO` by `BookingLedger`, with the cabin and dates, so a disputed refusal can
+  be traced.
+- **Which controllers get field-level `400`s for unreadable input** is decided by an annotation,
+  `@FieldLevelErrors`, not a list of classes. A new controller opts in by carrying it; the front desk's controllers
+  do not, so their answers stay as they were.
+- **Guest input is bounded.** `guestName` is at most 100 characters; `phone` is 7 to 20 digits or spaces, optionally
+  after `+`. The front desk's endpoint keeps its original rules.
 
 ## Seasonal pricing
 
@@ -170,4 +190,8 @@ It does not hold a cabin. Someone else can book first, and then booking returns 
   transaction per booking that locks the cabin's row, plus a unique constraint on the key. A database constraint against
   overlaps would not work while the front desk may double-book. The contract stays the same.
 - **Keys are kept forever.** With a database they should expire, after at least 24 hours.
-- **There are no logins**, so anyone who can reach the API can read bookings and history, including phone numbers.
+- **There are no logins, so the trust boundary is the network.** Anyone who can reach the API can read bookings
+  and history, including names and phone numbers in full, because the front desk needs them. Before guests reach it
+  directly, it needs authentication: a guest should see only their own booking, and the history only staff. Phone
+  numbers could then be masked for any role that does not need them. Nothing in the contract would change except a
+  `401` or `403`.

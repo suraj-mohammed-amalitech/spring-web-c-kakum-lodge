@@ -16,8 +16,10 @@ Needs JDK 21 and Maven.
 
 ```bash
 mvn spring-boot:run      # starts the API on http://localhost:8080
-mvn verify               # runs all tests, then checks 100% coverage and formatting
+mvn verify               # runs all tests, then checks 100% line and branch coverage
+                         # (JaCoCo "check" goal in pom.xml) and Google Java Style (Spotless)
 mvn spotless:apply       # formats the code to Google Java Style
+mvn test -Pupdate-openapi  # rewrites docs/openapi.json after an intended API change
 ```
 
 The API description is at `http://localhost:8080/swagger-ui.html`.
@@ -48,6 +50,9 @@ behave. They have not changed.
 | GET | `/api/bookings/{id}/history` | Everything that happened to a booking, even after it is cancelled |
 | GET | `/api/availability?checkIn=&checkOut=&guests=` | Cabins free for those dates, with the price |
 
+For availability, `checkIn` and `checkOut` are required ISO dates (`2027-01-08`). `guests` is optional and
+defaults to `1`, which lists every free cabin. A missing or invalid parameter is a `400` that names it in `fields`.
+
 Send this twice. The second answer is the same booking, marked `Idempotent-Replayed: true`:
 
 ```bash
@@ -55,6 +60,27 @@ curl -i -X POST http://localhost:8080/api/cabins/3/bookings \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: example-booking-attempt" \
   -d '{"checkIn":"2027-01-08","checkOut":"2027-01-11","guests":2,"guestName":"Nana Asante","phone":"0277001122"}'
+```
+
+The first answer:
+
+```http
+HTTP/1.1 201
+Location: http://localhost:8080/api/bookings/3
+Content-Type: application/json
+
+{"id":3,"cabinId":3,"checkIn":"2027-01-08","checkOut":"2027-01-11","guests":2,
+ "guestName":"Nana Asante","phone":"0277001122",
+ "price":{"total":3600.00,"lines":[{"from":"2027-01-08","to":"2027-01-11","nights":3,
+          "nightlyRate":1200.00,"subtotal":3600.00}]}}
+```
+
+The second answer has the same status, `Location` and body, plus one header:
+
+```http
+HTTP/1.1 201
+Location: http://localhost:8080/api/bookings/3
+Idempotent-Replayed: true
 ```
 
 ## Documents
