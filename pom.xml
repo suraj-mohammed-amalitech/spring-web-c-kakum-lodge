@@ -144,6 +144,9 @@
                         <artifactId>maven-surefire-plugin</artifactId>
                         <configuration>
                             <test>OpenApiSpecWriter</test>
+                            <systemPropertyVariables>
+                                <openapi.update>true</openapi.update>
+                            </systemPropertyVariables>
                         </configuration>
                     </plugin>
                 </plugins>
