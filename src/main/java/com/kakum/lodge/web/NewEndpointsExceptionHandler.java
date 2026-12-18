@@ -1,8 +1,5 @@
 package com.kakum.lodge.web;
 
-import com.kakum.lodge.controller.AvailabilityController;
-import com.kakum.lodge.controller.BookingHistoryController;
-import com.kakum.lodge.controller.CabinBookingController;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -17,24 +14,26 @@ import tools.jackson.core.JacksonException;
 /**
  * Names the input at fault when a value cannot even be read, such as {@code "checkIn": "tomorrow"}.
  * The front desk's endpoints answer these with Spring's default error body, so this applies only to
- * the new endpoints, leaving that as it was.
+ * controllers marked {@link FieldLevelErrors}, leaving that as it was.
  */
-@RestControllerAdvice(
-    assignableTypes = {
-      CabinBookingController.class,
-      BookingHistoryController.class,
-      AvailabilityController.class
-    })
+@RestControllerAdvice(annotations = FieldLevelErrors.class)
 public class NewEndpointsExceptionHandler {
 
   private static final String WRONG_FORMAT = "has the wrong format";
+
+  private final ErrorResponses errors;
+
+  /** Creates the handler. */
+  public NewEndpointsExceptionHandler(ErrorResponses errors) {
+    this.errors = errors;
+  }
 
   /** A body that is missing, is not JSON, or has a value of the wrong type: 400. */
   @ExceptionHandler(HttpMessageNotReadableException.class)
   public ResponseEntity<ApiError> unreadableBody(HttpMessageNotReadableException ex) {
     String field = fieldAtFault(ex);
     if (field.isEmpty()) {
-      return ApiError.response(
+      return errors.respond(
           HttpStatus.BAD_REQUEST, "Request body is missing or is not valid JSON", Map.of());
     }
     return wrongFormat(field);
@@ -57,7 +56,7 @@ public class NewEndpointsExceptionHandler {
   }
 
   private ResponseEntity<ApiError> wrongFormat(String field) {
-    return ApiError.response(
+    return errors.respond(
         HttpStatus.BAD_REQUEST, ApiError.INVALID_REQUEST, Map.of(field, WRONG_FORMAT));
   }
 }

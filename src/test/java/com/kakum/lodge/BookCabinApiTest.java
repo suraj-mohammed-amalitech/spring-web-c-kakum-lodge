@@ -242,6 +242,11 @@ class BookCabinApiTest {
   }
 
   @Test
+  void stampsAnErrorWithTheApplicationsClock() throws Exception {
+    book(99, KEY, BODY).andExpect(jsonPath("$.timestamp").value(FixedClockConfig.NOW.toString()));
+  }
+
+  @Test
   void reportsAMissingKeyTogetherWithEveryInvalidField() throws Exception {
     mockMvc
         .perform(

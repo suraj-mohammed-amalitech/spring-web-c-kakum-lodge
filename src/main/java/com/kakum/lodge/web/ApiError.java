@@ -2,8 +2,6 @@ package com.kakum.lodge.web;
 
 import java.time.Instant;
 import java.util.Map;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 
 /**
  * The body of every error response. Its shape is the one the front desk already handles.
@@ -19,12 +17,4 @@ public record ApiError(
 
   /** The message used when {@code fields} lists the problems. */
   public static final String INVALID_REQUEST = "Invalid request";
-
-  /** Returns an error response with this status. */
-  public static ResponseEntity<ApiError> response(
-      HttpStatus status, String message, Map<String, String> fields) {
-    return ResponseEntity.status(status)
-        .body(
-            new ApiError(Instant.now(), status.value(), status.getReasonPhrase(), message, fields));
-  }
 }

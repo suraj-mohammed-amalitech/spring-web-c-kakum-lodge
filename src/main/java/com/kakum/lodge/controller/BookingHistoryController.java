@@ -3,6 +3,7 @@ package com.kakum.lodge.controller;
 import com.kakum.lodge.dto.BookingEventResponse;
 import com.kakum.lodge.service.BookingHistoryService;
 import com.kakum.lodge.web.ApiError;
+import com.kakum.lodge.web.FieldLevelErrors;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Shows what happened to a booking, so a disputed stay can be reconstructed. */
 @RestController
+@FieldLevelErrors
 @RequestMapping("/api/bookings/{id}/history")
 public class BookingHistoryController {
 

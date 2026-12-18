@@ -5,6 +5,7 @@ import com.kakum.lodge.dto.GuestBookingRequest;
 import com.kakum.lodge.service.BookingResult;
 import com.kakum.lodge.service.GuestBookingService;
 import com.kakum.lodge.web.ApiError;
+import com.kakum.lodge.web.FieldLevelErrors;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.headers.Header;
@@ -26,6 +27,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 /** Lets a guest book a cabin, safely when the client retries. */
 @RestController
+@FieldLevelErrors
 @RequestMapping("/api/cabins/{cabinId}/bookings")
 public class CabinBookingController {
 

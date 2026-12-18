@@ -3,6 +3,7 @@ package com.kakum.lodge.controller;
 import com.kakum.lodge.dto.AvailableCabinResponse;
 import com.kakum.lodge.service.AvailabilityService;
 import com.kakum.lodge.web.ApiError;
+import com.kakum.lodge.web.FieldLevelErrors;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Lets a guest find the cabins that are free for their dates, with prices. */
 @RestController
+@FieldLevelErrors
 @RequestMapping("/api/availability")
 public class AvailabilityController {
 

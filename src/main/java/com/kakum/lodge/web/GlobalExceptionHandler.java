@@ -21,28 +21,35 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+  private final ErrorResponses errors;
+
+  /** Creates the handler. */
+  public GlobalExceptionHandler(ErrorResponses errors) {
+    this.errors = errors;
+  }
+
   /** No such cabin or booking: 404. */
   @ExceptionHandler(NotFoundException.class)
   public ResponseEntity<ApiError> notFound(NotFoundException ex) {
-    return ApiError.response(HttpStatus.NOT_FOUND, ex.getMessage(), Map.of());
+    return errors.respond(HttpStatus.NOT_FOUND, ex.getMessage(), Map.of());
   }
 
   /** Values that break a rule: 400. */
   @ExceptionHandler(BadRequestException.class)
   public ResponseEntity<ApiError> badRequest(BadRequestException ex) {
-    return ApiError.response(HttpStatus.BAD_REQUEST, ex.getMessage(), ex.getFields());
+    return errors.respond(HttpStatus.BAD_REQUEST, ex.getMessage(), ex.getFields());
   }
 
   /** The request is valid, but the cabin's current bookings rule it out: 409. */
   @ExceptionHandler(BookingConflictException.class)
   public ResponseEntity<ApiError> conflict(BookingConflictException ex) {
-    return ApiError.response(HttpStatus.CONFLICT, ex.getMessage(), Map.of());
+    return errors.respond(HttpStatus.CONFLICT, ex.getMessage(), Map.of());
   }
 
   /** A client bug, not a taken cabin, so 422 rather than 409. */
   @ExceptionHandler(IdempotencyKeyReusedException.class)
   public ResponseEntity<ApiError> keyReused(IdempotencyKeyReusedException ex) {
-    return ApiError.response(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage(), Map.of());
+    return errors.respond(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage(), Map.of());
   }
 
   /** A request body that fails its constraints: 400, naming each field. */
@@ -52,7 +59,7 @@ public class GlobalExceptionHandler {
     ex.getBindingResult()
         .getFieldErrors()
         .forEach(error -> fields.put(error.getField(), error.getDefaultMessage()));
-    return ApiError.response(HttpStatus.BAD_REQUEST, ApiError.INVALID_REQUEST, fields);
+    return errors.respond(HttpStatus.BAD_REQUEST, ApiError.INVALID_REQUEST, fields);
   }
 
   /**
@@ -63,7 +70,7 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ApiError> invalidParameters(HandlerMethodValidationException ex) {
     Map<String, String> fields = new LinkedHashMap<>();
     ex.getParameterValidationResults().forEach(result -> fields.putAll(problemsIn(result)));
-    return ApiError.response(HttpStatus.BAD_REQUEST, ApiError.INVALID_REQUEST, fields);
+    return errors.respond(HttpStatus.BAD_REQUEST, ApiError.INVALID_REQUEST, fields);
   }
 
   private Map<String, String> problemsIn(ParameterValidationResult result) {

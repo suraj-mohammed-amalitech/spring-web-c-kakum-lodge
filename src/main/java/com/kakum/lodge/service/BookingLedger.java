@@ -8,6 +8,8 @@ import com.kakum.lodge.repository.BookingHistoryRepository;
 import com.kakum.lodge.repository.BookingRepository;
 import java.time.Clock;
 import java.util.function.UnaryOperator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -23,6 +25,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class BookingLedger {
+
+  private static final Logger LOG = LoggerFactory.getLogger(BookingLedger.class);
 
   private final BookingRepository bookings;
   private final BookingHistoryRepository history;
@@ -54,6 +58,11 @@ public class BookingLedger {
    */
   public synchronized Booking addIfFree(Booking booking) {
     if (!bookings.findOverlapping(booking.cabinId(), booking.stay()).isEmpty()) {
+      LOG.info(
+          "Refused a booking: cabin {} is taken for some nights from {} to {}",
+          booking.cabinId(),
+          booking.stay().checkIn(),
+          booking.stay().checkOut());
       throw BookingConflictException.nightsTaken(booking.cabinId(), booking.stay());
     }
     return create(booking);
