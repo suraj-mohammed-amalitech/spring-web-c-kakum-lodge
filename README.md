@@ -42,6 +42,10 @@ The API description is at `http://localhost:8080/swagger-ui.html`.
 The front desk depends on these endpoints, and the existing tests describe how they
 behave. They have not changed.
 
+**Security:** there are no logins. Bookings and their history include guests' names and phone numbers, so run the
+API only inside the lodge's own network until authentication is added. The
+[design rationale](docs/design-rationale.md) says what that would change.
+
 ## Added: book a cabin
 
 | Method | Path | What it does |

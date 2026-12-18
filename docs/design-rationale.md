@@ -141,7 +141,9 @@ table, kept for as long as a stay can still be disputed; that period is the busi
   `@FieldLevelErrors`, not a list of classes. A new controller opts in by carrying it; the front desk's controllers
   do not, so their answers stay as they were.
 - **Guest input is bounded.** `guestName` is at most 100 characters; `phone` is 7 to 20 digits or spaces, optionally
-  after `+`. The front desk's endpoint keeps its original rules.
+  after `+`. The 20-character cap is intended: it fits an international number written with spaces
+  (`+233 27 700 1122`), and the number is stored exactly as sent. The `Idempotency-Key` is 16 to 128 letters, digits,
+  `-` or `_`, checked by the controller before the service sees it. The front desk's endpoint keeps its original rules.
 
 ## Seasonal pricing
 
@@ -182,6 +184,10 @@ the total price.
 
 It does not hold a cabin. Someone else can book first, and then booking returns `409`.
 
+In memory, the search looks up each cabin's overlapping bookings in turn, one lookup per cabin. That is cheap for
+three cabins in memory, but a database implementation should not copy it: it should be one query for the cabins
+with no overlapping booking, not one query per cabin.
+
 ## Before production
 
 - **Everything is in memory**, as in the starter. A restart loses bookings, history and keys, so "history is never
@@ -189,7 +195,9 @@ It does not hold a cabin. Someone else can book first, and then booking returns 
 - **The lock works within one server.** With a database and several servers, the same guarantees come from one
   transaction per booking that locks the cabin's row, plus a unique constraint on the key. A database constraint against
   overlaps would not work while the front desk may double-book. The contract stays the same.
-- **Keys are kept forever.** With a database they should expire, after at least 24 hours.
+- **Keys are kept forever.** Only a successful booking stores a key, and a key is at most 128 characters, so the
+  store grows no faster than bookings are made; a refused request stores nothing. With a database, keys should
+  expire after at least 24 hours.
 - **There are no logins, so the trust boundary is the network.** Anyone who can reach the API can read bookings
   and history, including names and phone numbers in full, because the front desk needs them. Before guests reach it
   directly, it needs authentication: a guest should see only their own booking, and the history only staff. Phone

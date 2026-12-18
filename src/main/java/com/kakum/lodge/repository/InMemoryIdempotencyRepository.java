@@ -6,7 +6,11 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Repository;
 
-/** Keeps idempotency keys in memory, for as long as the application runs. */
+/**
+ * Keeps idempotency keys in memory, for as long as the application runs. Only a successful booking
+ * stores a key, so the store grows no faster than bookings are made. A database implementation
+ * should let keys expire after at least 24 hours.
+ */
 @Repository
 public class InMemoryIdempotencyRepository implements IdempotencyRepository {
 

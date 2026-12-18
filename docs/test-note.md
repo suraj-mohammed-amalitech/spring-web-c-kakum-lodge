@@ -20,7 +20,7 @@ Java Style with explicit imports; every request and assertion in them is unchang
 | `SeasonalPricingTest` | A seasonal policy plugs in without changing application code |
 | `AvailabilityApiTest` | Booked and too-small cabins are left out; prices; each invalid parameter |
 | `ExistingBehaviourTest` | Front-desk behaviour the original tests did not pin down, including that it can still double-book and overfill a cabin, and that its bookings keep exactly their seven fields |
-| `OpenApiSpecTest` | `docs/openapi.json` is the same as the spec the running API serves. It only reads the file; `OpenApiSpecWriter` rewrites it, and runs only with `mvn test -Pupdate-openapi` |
+| `OpenApiSpecTest` | `docs/openapi.json` is the same as the spec the running API serves, compared path by path and schema by schema, so a failure names each endpoint that differs. It only reads the file. `OpenApiSpecWriter` rewrites it; it runs only with `mvn test -Pupdate-openapi`, and skips itself if run any other way |
 
 Coverage only shows that code ran, so the retry tests were also checked by breaking the code on purpose. Each break
 below made tests fail; the restored code passes.

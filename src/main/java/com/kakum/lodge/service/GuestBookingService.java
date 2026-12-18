@@ -35,6 +35,11 @@ public class GuestBookingService {
    * since. Only a success is remembered: a refusal changes nothing, so it is safe to judge it
    * again. The method is synchronized so two requests with one key cannot both create.
    *
+   * @param idempotencyKey the client's key for this booking, already checked by the controller: 16
+   *     to 128 letters, digits, {@code -} or {@code _}, never null
+   * @param cabinId the cabin to book
+   * @param request the booking as the guest sent it
+   * @return the booking made, or the one this key made before
    * @throws IdempotencyKeyReusedException if the key already made a different booking
    */
   public synchronized BookingResult book(
