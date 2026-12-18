@@ -2,32 +2,18 @@ package com.kakum.lodge.model;
 
 import java.math.BigDecimal;
 
-public class Cabin {
-  private final Long id;
-  private final String name;
-  private final int sleeps;
-  private final BigDecimal nightlyRate;
+/**
+ * A cabin the lodge rents out.
+ *
+ * @param id null until the cabin is saved
+ * @param name what the lodge calls the cabin
+ * @param sleeps how many people it sleeps
+ * @param nightlyRate the standard price of one night
+ */
+public record Cabin(Long id, String name, int sleeps, BigDecimal nightlyRate) {
 
-  public Cabin(Long id, String name, int sleeps, BigDecimal nightlyRate) {
-    this.id = id;
-    this.name = name;
-    this.sleeps = sleeps;
-    this.nightlyRate = nightlyRate;
-  }
-
-  public Long getId() {
-    return id;
-  }
-
-  public String getName() {
-    return name;
-  }
-
-  public int getSleeps() {
-    return sleeps;
-  }
-
-  public BigDecimal getNightlyRate() {
-    return nightlyRate;
+  /** Returns this cabin with the given id. */
+  public Cabin withId(Long newId) {
+    return new Cabin(newId, name, sleeps, nightlyRate);
   }
 }

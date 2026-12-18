@@ -1,58 +1,17 @@
 package com.kakum.lodge.model;
 
-import java.time.LocalDate;
+/**
+ * A booking of one cabin for one stay.
+ *
+ * @param id null until the booking is saved
+ * @param cabinId the cabin booked
+ * @param stay the nights booked
+ * @param party the people staying
+ */
+public record Booking(Long id, Long cabinId, Stay stay, Party party) {
 
-public class Booking {
-  private final Long id;
-  private final Long cabinId;
-  private final LocalDate checkIn;
-  private final LocalDate checkOut;
-  private final int guests;
-  private final String guestName;
-  private final String phone;
-
-  public Booking(
-      Long id,
-      Long cabinId,
-      LocalDate checkIn,
-      LocalDate checkOut,
-      int guests,
-      String guestName,
-      String phone) {
-    this.id = id;
-    this.cabinId = cabinId;
-    this.checkIn = checkIn;
-    this.checkOut = checkOut;
-    this.guests = guests;
-    this.guestName = guestName;
-    this.phone = phone;
-  }
-
-  public Long getId() {
-    return id;
-  }
-
-  public Long getCabinId() {
-    return cabinId;
-  }
-
-  public LocalDate getCheckIn() {
-    return checkIn;
-  }
-
-  public LocalDate getCheckOut() {
-    return checkOut;
-  }
-
-  public int getGuests() {
-    return guests;
-  }
-
-  public String getGuestName() {
-    return guestName;
-  }
-
-  public String getPhone() {
-    return phone;
+  /** Returns this booking with the given id. */
+  public Booking withId(Long newId) {
+    return new Booking(newId, cabinId, stay, party);
   }
 }

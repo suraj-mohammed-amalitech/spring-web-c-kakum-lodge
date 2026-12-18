@@ -1,0 +1,74 @@
+package com.kakum.lodge.repository;
+
+import com.kakum.lodge.model.Booking;
+import com.kakum.lodge.model.Party;
+import com.kakum.lodge.model.Stay;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+import org.springframework.stereotype.Repository;
+
+/** Keeps the bookings in memory, starting with the two the lodge already has. */
+@Repository
+public class InMemoryBookingRepository implements BookingRepository {
+
+  private static final List<Booking> EXISTING_BOOKINGS =
+      List.of(
+          new Booking(
+              null,
+              2L,
+              new Stay(LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 23)),
+              new Party(3, "Efua Sarpong", "0246677889")),
+          new Booking(
+              null,
+              1L,
+              new Stay(LocalDate.of(2026, 12, 27), LocalDate.of(2026, 12, 29)),
+              new Party(2, "Kwame Owusu", "0201234567")));
+
+  private final Map<Long, Booking> store = new ConcurrentHashMap<>();
+  private final AtomicLong sequence = new AtomicLong();
+
+  /** Creates the repository holding the lodge's existing bookings. */
+  public InMemoryBookingRepository() {
+    EXISTING_BOOKINGS.forEach(this::store);
+  }
+
+  @Override
+  public List<Booking> findAll() {
+    return store.values().stream().sorted(Comparator.comparing(Booking::id)).toList();
+  }
+
+  @Override
+  public List<Booking> findByCabinId(Long cabinId) {
+    return findAll().stream().filter(booking -> booking.cabinId().equals(cabinId)).toList();
+  }
+
+  @Override
+  public Optional<Booking> findById(Long id) {
+    return Optional.ofNullable(store.get(id));
+  }
+
+  @Override
+  public Booking save(Booking booking) {
+    return store(booking);
+  }
+
+  @Override
+  public void deleteById(Long id) {
+    store.remove(id);
+  }
+
+  private Booking store(Booking booking) {
+    if (booking.id() == null) {
+      Booking created = booking.withId(sequence.incrementAndGet());
+      store.put(created.id(), created);
+      return created;
+    }
+    store.put(booking.id(), booking);
+    return booking;
+  }
+}

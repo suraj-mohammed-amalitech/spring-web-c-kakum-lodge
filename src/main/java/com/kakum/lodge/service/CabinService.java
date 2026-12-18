@@ -8,44 +8,49 @@ import com.kakum.lodge.repository.CabinRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
+/** The front desk's cabins. */
 @Service
 public class CabinService {
 
   private final CabinRepository cabins;
 
+  /** Creates the service. */
   public CabinService(CabinRepository cabins) {
     this.cabins = cabins;
   }
 
+  /** Returns every cabin. */
   public List<CabinResponse> list() {
-    return cabins.findAll().stream().map(CabinService::toResponse).toList();
+    return cabins.findAll().stream().map(CabinResponse::from).toList();
   }
 
+  /** Returns one cabin, or throws {@link NotFoundException}. */
   public CabinResponse get(Long id) {
-    return toResponse(find(id));
+    return CabinResponse.from(find(id));
   }
 
-  public CabinResponse create(CabinRequest r) {
-    return toResponse(cabins.save(new Cabin(null, r.name(), r.sleeps(), r.nightlyRate())));
+  /** Adds a cabin. */
+  public CabinResponse create(CabinRequest request) {
+    return CabinResponse.from(cabins.save(toCabin(null, request)));
   }
 
-  public CabinResponse update(Long id, CabinRequest r) {
+  /** Changes a cabin. */
+  public CabinResponse update(Long id, CabinRequest request) {
     find(id);
-    return toResponse(cabins.save(new Cabin(id, r.name(), r.sleeps(), r.nightlyRate())));
+    return CabinResponse.from(cabins.save(toCabin(id, request)));
   }
 
+  /** Removes a cabin. */
   public void delete(Long id) {
     find(id);
     cabins.deleteById(id);
   }
 
   private Cabin find(Long id) {
-    return cabins
-        .findById(id)
-        .orElseThrow(() -> new NotFoundException("Cabin " + id + " not found"));
+    return cabins.findById(id).orElseThrow(() -> NotFoundException.cabin(id));
   }
 
-  static CabinResponse toResponse(Cabin c) {
-    return new CabinResponse(c.getId(), c.getName(), c.getSleeps(), c.getNightlyRate());
+  private Cabin toCabin(Long id, CabinRequest request) {
+    return new Cabin(id, request.name(), request.sleeps(), request.nightlyRate());
   }
 }
