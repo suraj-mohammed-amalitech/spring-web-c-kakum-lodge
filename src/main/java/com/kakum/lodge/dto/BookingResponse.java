@@ -5,9 +5,9 @@ import com.kakum.lodge.model.Booking;
 import java.time.LocalDate;
 
 /**
- * A booking, as {@code GET /api/bookings/{id}} and the other front-desk endpoints return it. A
- * booking made by the front desk has no agreed price, so its response is exactly what it was before
- * guest booking existed.
+ * A booking, as every endpoint that returns one sends it: the front desk's, guest booking and the
+ * history. A booking made by the front desk has no agreed price, so its response is exactly what it
+ * was before guest booking existed.
  *
  * @param id the booking's id
  * @param cabinId the cabin booked

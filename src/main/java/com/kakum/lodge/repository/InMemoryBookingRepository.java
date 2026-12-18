@@ -1,10 +1,8 @@
 package com.kakum.lodge.repository;
 
 import com.kakum.lodge.model.Booking;
-import com.kakum.lodge.model.BookingEvent;
 import com.kakum.lodge.model.Party;
 import com.kakum.lodge.model.Stay;
-import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
@@ -35,14 +33,10 @@ public class InMemoryBookingRepository implements BookingRepository {
 
   private final Map<Long, Booking> store = new ConcurrentHashMap<>();
   private final AtomicLong sequence = new AtomicLong();
-  private final BookingHistoryRepository history;
-  private final Clock clock;
 
   /** Creates the repository holding the lodge's existing bookings. */
-  public InMemoryBookingRepository(BookingHistoryRepository history, Clock clock) {
-    this.history = history;
-    this.clock = clock;
-    EXISTING_BOOKINGS.forEach(this::store);
+  public InMemoryBookingRepository() {
+    EXISTING_BOOKINGS.forEach(this::save);
   }
 
   @Override
@@ -69,30 +63,13 @@ public class InMemoryBookingRepository implements BookingRepository {
 
   @Override
   public Booking save(Booking booking) {
-    return store(booking);
+    Booking saved = booking.id() == null ? booking.withId(sequence.incrementAndGet()) : booking;
+    store.put(saved.id(), saved);
+    return saved;
   }
 
   @Override
   public void deleteById(Long id) {
-    Booking removed = store.remove(id);
-    if (removed != null) {
-      record(BookingEvent.Type.CANCELLED, removed);
-    }
-  }
-
-  private Booking store(Booking booking) {
-    if (booking.id() == null) {
-      Booking created = booking.withId(sequence.incrementAndGet());
-      store.put(created.id(), created);
-      record(BookingEvent.Type.CREATED, created);
-      return created;
-    }
-    store.put(booking.id(), booking);
-    record(BookingEvent.Type.CHANGED, booking);
-    return booking;
-  }
-
-  private void record(BookingEvent.Type type, Booking booking) {
-    history.append(new BookingEvent(type, clock.instant(), booking));
+    store.remove(id);
   }
 }

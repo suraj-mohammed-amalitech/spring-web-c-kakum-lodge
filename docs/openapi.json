@@ -412,7 +412,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/GuestBookingResponse"
+                  "$ref" : "#/components/schemas/BookingResponse"
                 }
               }
             },
@@ -656,7 +656,7 @@
             "format" : "date-time"
           },
           "booking" : {
-            "$ref" : "#/components/schemas/GuestBookingResponse"
+            "$ref" : "#/components/schemas/BookingResponse"
           },
           "event" : {
             "type" : "string",
@@ -793,40 +793,6 @@
           }
         },
         "required" : [ "checkIn", "checkOut", "guestName", "guests", "phone" ]
-      },
-      "GuestBookingResponse" : {
-        "type" : "object",
-        "properties" : {
-          "cabinId" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "checkIn" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "checkOut" : {
-            "type" : "string",
-            "format" : "date"
-          },
-          "guestName" : {
-            "type" : "string"
-          },
-          "guests" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "id" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "phone" : {
-            "type" : "string"
-          },
-          "price" : {
-            "$ref" : "#/components/schemas/PriceResponse"
-          }
-        }
       },
       "Line" : {
         "type" : "object",

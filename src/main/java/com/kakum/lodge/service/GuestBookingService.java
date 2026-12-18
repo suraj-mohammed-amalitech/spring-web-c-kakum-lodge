@@ -1,7 +1,7 @@
 package com.kakum.lodge.service;
 
+import com.kakum.lodge.dto.BookingResponse;
 import com.kakum.lodge.dto.GuestBookingRequest;
-import com.kakum.lodge.dto.GuestBookingResponse;
 import com.kakum.lodge.exception.IdempotencyKeyReusedException;
 import com.kakum.lodge.model.Booking;
 import com.kakum.lodge.model.IdempotencyRecord;
@@ -47,7 +47,7 @@ public class GuestBookingService {
     Price price = quoter.quote(requested);
     Booking saved = ledger.addIfFree(requested.withPrice(price));
     keys.save(new IdempotencyRecord(idempotencyKey, saved));
-    return new BookingResult.Created(GuestBookingResponse.from(saved));
+    return new BookingResult.Created(BookingResponse.from(saved));
   }
 
   private BookingResult replay(Booking original, Booking requested) {
@@ -55,7 +55,7 @@ public class GuestBookingService {
       throw new IdempotencyKeyReusedException(
           "This Idempotency-Key was already used for a different booking; use a new key");
     }
-    return new BookingResult.Replayed(GuestBookingResponse.from(original));
+    return new BookingResult.Replayed(BookingResponse.from(original));
   }
 
   private Booking toBooking(Long cabinId, GuestBookingRequest request) {

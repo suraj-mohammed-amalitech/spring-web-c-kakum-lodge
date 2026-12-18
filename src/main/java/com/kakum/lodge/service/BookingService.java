@@ -48,7 +48,7 @@ public class BookingService {
   /** Makes a booking for the front desk. */
   public BookingResponse create(BookingRequest request) {
     checkRequest(request);
-    return BookingResponse.from(ledger.add(toBooking(request)));
+    return BookingResponse.from(ledger.addAllowingOverlap(toBooking(request)));
   }
 
   /** Changes a booking for the front desk. */

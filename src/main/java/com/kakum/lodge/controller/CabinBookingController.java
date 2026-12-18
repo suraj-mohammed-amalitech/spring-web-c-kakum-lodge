@@ -1,7 +1,7 @@
 package com.kakum.lodge.controller;
 
+import com.kakum.lodge.dto.BookingResponse;
 import com.kakum.lodge.dto.GuestBookingRequest;
-import com.kakum.lodge.dto.GuestBookingResponse;
 import com.kakum.lodge.service.BookingResult;
 import com.kakum.lodge.service.GuestBookingService;
 import com.kakum.lodge.web.ApiError;
@@ -98,7 +98,7 @@ public class CabinBookingController {
               mediaType = "application/json",
               schema = @Schema(implementation = ApiError.class)))
   @PostMapping
-  public ResponseEntity<GuestBookingResponse> book(
+  public ResponseEntity<BookingResponse> book(
       @PathVariable Long cabinId,
       // Optional to Spring, so a missing key is reported together with any invalid fields.
       @Parameter(
@@ -119,7 +119,7 @@ public class CabinBookingController {
     };
   }
 
-  private URI locationOf(GuestBookingResponse booking) {
+  private URI locationOf(BookingResponse booking) {
     return ServletUriComponentsBuilder.fromCurrentContextPath()
         .path("/api/bookings/{id}")
         .buildAndExpand(booking.id())
